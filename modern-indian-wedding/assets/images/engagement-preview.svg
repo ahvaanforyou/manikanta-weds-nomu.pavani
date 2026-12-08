@@ -16,6 +16,9 @@
   <use href="#sprig" x="30" y="30" transform="rotate(-6 170 170)" opacity=".8"/>
   <use href="#sprig" x="970" y="320" transform="rotate(174 1080 450)" opacity=".8"/>
   <g text-anchor="middle" fill="#49362D">
+    <circle cx="600" cy="75" r="24" fill="#FFFCF7" stroke="#B58A4D" stroke-width="1.5"/>
+    <circle cx="600" cy="75" r="19" fill="none" stroke="#D8A7A0" stroke-width="1"/>
+    <text x="600" y="81" font-family="Georgia,serif" font-size="14" font-weight="600" fill="#8F6D3D">M &amp; N</text>
     <text x="600" y="160" font-family="Montserrat,Arial,sans-serif" font-size="20" letter-spacing="7" fill="#8F6D3D">ENGAGEMENT INVITATION</text>
     <path d="M470 190h260" stroke="#B58A4D" stroke-width="1"/>
     <circle cx="600" cy="190" r="4" fill="#D8A7A0"/>

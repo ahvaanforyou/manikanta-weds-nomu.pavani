@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Engagement invitation for BALLA MANIKANTA and ULISETTI NOMU PAVANI</title>
+  <desc id="desc">An elegant ivory and blush floral invitation for 30 December 2026.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#FFFCF7"/><stop offset="1" stop-color="#FDF4E9"/></linearGradient>
+    <g id="sprig" fill="none" stroke="#68765B" stroke-width="2" stroke-linecap="round">
+      <path d="M5 260C45 190 86 130 180 25"/>
+      <path d="M42 197C13 186 9 165 22 156c20 7 29 21 20 41Zm43-58c-2-27 14-42 29-34 1 19-10 32-29 34Zm43-50c-23-13-27-33-12-43 18 9 24 25 12 43Zm-36 89c22-24 44-25 52-9-14 17-33 20-52 9Z" fill="#DCE5D8"/>
+      <g fill="#E8C2BB" stroke="#B58A4D" stroke-width="1.5"><circle cx="18" cy="111" r="10"/><circle cx="120" cy="212" r="12"/><circle cx="151" cy="46" r="8"/></g>
+      <g fill="#F3D69E" stroke="none"><circle cx="18" cy="111" r="3"/><circle cx="120" cy="212" r="3.5"/><circle cx="151" cy="46" r="2.5"/></g>
+    </g>
+  </defs>
+  <rect width="1200" height="630" fill="url(#paper)"/>
+  <rect x="22" y="22" width="1156" height="586" rx="8" fill="none" stroke="#B58A4D" stroke-width="2"/>
+  <rect x="34" y="34" width="1132" height="562" rx="5" fill="none" stroke="#D8A7A0" stroke-width="1"/>
+  <use href="#sprig" x="30" y="30" transform="rotate(-6 170 170)" opacity=".8"/>
+  <use href="#sprig" x="970" y="320" transform="rotate(174 1080 450)" opacity=".8"/>
+  <g text-anchor="middle" fill="#49362D">
+    <text x="600" y="160" font-family="Montserrat,Arial,sans-serif" font-size="20" letter-spacing="7" fill="#8F6D3D">ENGAGEMENT INVITATION</text>
+    <path d="M470 190h260" stroke="#B58A4D" stroke-width="1"/>
+    <circle cx="600" cy="190" r="4" fill="#D8A7A0"/>
+    <text x="600" y="278" font-family="Georgia,serif" font-size="49" font-weight="500">BALLA MANIKANTA</text>
+    <text x="600" y="334" font-family="Georgia,serif" font-size="32" font-style="italic" fill="#B58A4D">&amp;</text>
+    <text x="600" y="398" font-family="Georgia,serif" font-size="46" font-weight="500">ULISETTI NOMU PAVANI</text>
+    <text x="600" y="475" font-family="Montserrat,Arial,sans-serif" font-size="23" letter-spacing="2" fill="#6B5748">30 DECEMBER 2026</text>
+    <text x="600" y="518" font-family="Georgia,serif" font-size="23" font-style="italic" fill="#8F6D3D">2:03 PM</text>
+  </g>
+</svg>

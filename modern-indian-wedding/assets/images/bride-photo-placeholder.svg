@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600" role="img" aria-labelledby="title">
+  <title id="title">Bride photograph placeholder</title>
+  <rect width="480" height="600" fill="#FDF4E9"/>
+  <rect x="18" y="18" width="444" height="564" rx="5" fill="none" stroke="#B58A4D" stroke-width="2"/>
+  <g fill="none" stroke="#9DAE91" stroke-width="3" stroke-linecap="round">
+    <path d="M70 488c30-54 61-93 124-155M410 488c-30-54-61-93-124-155"/>
+    <path d="M110 419c-29-8-34-30-17-44 22 10 29 25 17 44Zm47-54c-3-30 14-46 32-37 1 22-11 36-32 37Zm173 54c29-8 34-30 17-44-22 10-29 25-17 44Zm-47-54c3-30-14-46-32-37-1 22 11 36 32 37Z" fill="#DCE5D8"/>
+  </g>
+  <g fill="#E8C2BB" stroke="#B58A4D" stroke-width="2"><circle cx="91" cy="351" r="18"/><circle cx="389" cy="351" r="18"/></g>
+  <text x="240" y="270" text-anchor="middle" fill="#49362D" font-family="Georgia,serif" font-size="34">Bride Photo</text>
+  <text x="240" y="318" text-anchor="middle" fill="#85766A" font-family="Arial,sans-serif" font-size="17" letter-spacing="2">PLACEHOLDER</text>
+  <text x="240" y="540" text-anchor="middle" fill="#8F6D3D" font-family="Arial,sans-serif" font-size="15" letter-spacing="1">ADD BRIDE PHOTOGRAPH</text>
+</svg>

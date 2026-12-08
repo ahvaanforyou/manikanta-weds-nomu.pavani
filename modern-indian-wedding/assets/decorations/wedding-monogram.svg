@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+  <title id="title">M and N floral monogram</title>
+  <circle cx="60" cy="60" r="54" fill="#FFFCF7" stroke="#B58A4D" stroke-width="2"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="#D8A7A0" stroke-width="1" stroke-dasharray="2 4"/>
+  <g fill="none" stroke="#9DAE91" stroke-width="2" stroke-linecap="round">
+    <path d="M22 69c8-18 16-27 27-34M98 69C90 51 82 42 71 35"/>
+    <path d="M31 58c-8-1-11-7-8-12 7 1 11 5 8 12Zm11-14c-1-8 4-12 9-10 1 7-2 11-9 10Zm47 14c8-1 11-7 8-12-7 1-11 5-8 12ZM78 44c1-8-4-12-9-10-1 7 2 11 9 10Z" fill="#DCE5D8"/>
+  </g>
+  <g fill="#D8A7A0" stroke="#B58A4D" stroke-width="1">
+    <circle cx="25" cy="34" r="5"/><circle cx="95" cy="34" r="5"/>
+    <circle cx="18" cy="42" r="2"/><circle cx="102" cy="42" r="2"/>
+  </g>
+  <text x="60" y="78" text-anchor="middle" fill="#49362D" font-family="Georgia,serif" font-size="31" font-style="italic">M <tspan fill="#B58A4D" font-size="22">&amp;</tspan> N</text>
+</svg>

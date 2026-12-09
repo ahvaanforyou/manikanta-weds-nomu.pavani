@@ -17,7 +17,7 @@ const WEDDING_CONFIG = {
     initials: 'M & N',
     fullName: 'Manikanta & Nomu Pavani',
     groomParents: ['Sri Balla Venkateswara Rao', 'Smt Parvathi'],
-    brideParents: ['Sri Ullisetti Venkateswara Rao', 'Smt Venkata Lakshmi']
+    brideParents: ['Sri Ulisetti Venkateswara Rao', 'Smt Venkata Lakshmi']
   },
   // Engagement Date & Time: 30 December 2026 at 2:03 PM Asia/Kolkata
   date: '2026-12-30T14:03:00+05:30',

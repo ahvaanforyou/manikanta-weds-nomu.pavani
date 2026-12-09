@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">Engagement invitation for Manikanta and Nomu Pavani</title>
+  <title id="title">Engagement invitation for Mani and Nomu</title>
   <desc id="desc">An elegant ivory and blush floral invitation for 30 December 2026.</desc>
   <defs>
     <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#FFFCF7"/><stop offset="1" stop-color="#FDF4E9"/></linearGradient>
@@ -18,13 +18,13 @@
   <g text-anchor="middle" fill="#49362D">
     <circle cx="600" cy="75" r="24" fill="#FFFCF7" stroke="#B58A4D" stroke-width="1.5"/>
     <circle cx="600" cy="75" r="19" fill="none" stroke="#D8A7A0" stroke-width="1"/>
-    <text x="600" y="81" font-family="Georgia,serif" font-size="14" font-weight="600" fill="#8F6D3D">M &amp; N</text>
+    <text x="600" y="71" font-family="Georgia,serif" font-size="8" font-weight="600" fill="#8F6D3D"><tspan x="600">Mani &amp;</tspan><tspan x="600" dy="10">Nomu</tspan></text>
     <text x="600" y="160" font-family="Montserrat,Arial,sans-serif" font-size="20" letter-spacing="7" fill="#8F6D3D">ENGAGEMENT INVITATION</text>
     <path d="M470 190h260" stroke="#B58A4D" stroke-width="1"/>
     <circle cx="600" cy="190" r="4" fill="#D8A7A0"/>
-    <text x="600" y="278" font-family="Georgia,serif" font-size="49" font-weight="500">Manikanta</text>
+    <text x="600" y="278" font-family="Georgia,serif" font-size="49" font-weight="500">Mani</text>
     <text x="600" y="334" font-family="Georgia,serif" font-size="32" font-style="italic" fill="#B58A4D">&amp;</text>
-    <text x="600" y="398" font-family="Georgia,serif" font-size="46" font-weight="500">Nomu Pavani</text>
+    <text x="600" y="398" font-family="Georgia,serif" font-size="46" font-weight="500">Nomu</text>
     <text x="600" y="475" font-family="Montserrat,Arial,sans-serif" font-size="23" letter-spacing="2" fill="#6B5748">30 DECEMBER 2026</text>
     <text x="600" y="518" font-family="Georgia,serif" font-size="23" font-style="italic" fill="#8F6D3D">2:03 PM</text>
   </g>

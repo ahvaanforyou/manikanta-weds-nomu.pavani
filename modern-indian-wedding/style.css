@@ -596,6 +596,7 @@ a {
 
 .hero-container {
   width: 100%;
+  min-width: 0;
   max-width: 720px;
   margin: 0 auto;
 }
@@ -605,7 +606,7 @@ a {
   position: relative;
   background-color: var(--color-white);
   border-radius: 12px;
-  padding: 3.5rem 2.5rem;
+  padding: 7.5rem 2.5rem 3.5rem;
   box-shadow: var(--shadow-lg);
   border: 1px solid rgba(184, 154, 98, 0.35);
   overflow: hidden;
@@ -651,42 +652,55 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  min-width: 0;
   max-width: 540px;
+  gap: 0.65rem;
   margin: 0 auto;
 }
 
 .invitation-pretitle {
-  font-size: 0.82rem;
-  letter-spacing: 0.22em;
+  max-width: 70%;
+  font-size: clamp(0.62rem, 2.8vw, 0.82rem);
+  line-height: 1.4;
+  letter-spacing: clamp(0.08em, 0.65vw, 0.22em);
   text-transform: uppercase;
   color: var(--color-gold-dark);
   font-weight: 500;
-  margin-bottom: 1.25rem;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .couple-names {
   font-family: var(--font-serif);
   font-size: clamp(1.45rem, 4.8vw, 3rem);
   font-weight: 500;
-  line-height: 1.05;
+  line-height: 1.08;
   color: var(--color-brown);
   letter-spacing: 0.02em;
-  margin: 0.25rem 0 0.85rem;
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .couple-names .name-group {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.15rem;
+  width: 78%;
+  min-width: 0;
   max-width: 100%;
+  padding-inline: 0.25rem;
 }
 
 .hero-parent-line {
   max-width: 100%;
-  margin-top: 0.4rem;
+  margin-top: 0;
   color: var(--color-brown-muted);
   font-family: var(--font-sans);
   font-size: clamp(0.62rem, 1.7vw, 0.78rem);
@@ -697,8 +711,11 @@ a {
 }
 
 .couple-names .name {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .couple-names .ampersand {
@@ -706,12 +723,13 @@ a {
   font-weight: 400;
   font-size: 0.7em;
   color: var(--color-gold);
-  margin: 0.15rem 0;
+  margin: 0;
+  line-height: 1;
 }
 
 .hero-divider {
-  width: 220px;
-  margin: 0.5rem auto 1.25rem;
+  width: min(62%, 220px);
+  margin: 0;
 }
 
 .ornamental-divider-img {
@@ -720,21 +738,25 @@ a {
 }
 
 .invitation-invite {
-  font-size: 1.05rem;
+  max-width: 86%;
+  font-size: clamp(0.9rem, 4.2vw, 1.05rem);
   font-style: italic;
   font-family: var(--font-serif);
   color: var(--color-brown-light);
-  margin-bottom: 1.5rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .hero-date-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.9rem 1.8rem;
+  width: min(92%, 360px);
+  padding: 0.75rem clamp(0.75rem, 3vw, 1.8rem);
   border-top: 1px solid rgba(184, 154, 98, 0.35);
   border-bottom: 1px solid rgba(184, 154, 98, 0.35);
-  margin-bottom: 1.5rem;
+  margin: 0;
   background-color: rgba(255, 249, 242, 0.5);
   border-radius: 4px;
 }
@@ -749,12 +771,13 @@ a {
 
 .date-full {
   font-family: var(--font-serif);
-  font-size: 1.8rem;
+  font-size: clamp(1.25rem, 6vw, 1.8rem);
   font-weight: 600;
   color: var(--color-brown);
   letter-spacing: 0.04em;
   line-height: 1.2;
   margin: 0.1rem 0;
+  text-wrap: balance;
 }
 
 .date-venue {
@@ -764,11 +787,14 @@ a {
 }
 
 .invitation-tagline {
+  max-width: 86%;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1rem;
+  font-size: clamp(0.88rem, 4vw, 1rem);
   color: var(--color-brown-light);
-  margin-bottom: 2rem;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* ===========================================================================
@@ -864,6 +890,7 @@ a {
   gap: 1rem;
   flex-wrap: wrap;
   justify-content: center;
+  width: 100%;
 }
 
 /* Scroll down cue */
@@ -1259,15 +1286,6 @@ a {
   line-height: 1.5;
   margin-bottom: 1.5rem;
   flex-grow: 1;
-}
-
-.event-actions {
-  margin-top: auto;
-}
-
-.add-cal-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.62;
 }
 
 .event-venue-info {
@@ -1928,7 +1946,33 @@ a {
   }
 
   .invitation-card {
-    padding: 2.5rem 1.25rem;
+    padding: 5rem 1rem 2rem;
+  }
+
+  .couple-names {
+    font-size: clamp(1.25rem, 5.4vw, 2.35rem);
+    line-height: 1.12;
+  }
+
+  .couple-names .name-group {
+    width: 78%;
+  }
+
+  .invitation-pretitle {
+    max-width: 80%;
+    padding-inline: 0.35rem;
+    font-size: clamp(0.48rem, 2vw, 0.6rem);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+  .invitation-invite,
+  .invitation-tagline { max-width: 80%; }
+  .hero-date-box { width: 84%; }
+  .hero-actions { gap: 0.65rem; }
+  .hero-actions .btn {
+    max-width: min(100%, 15rem);
+    white-space: normal;
+    text-align: center;
   }
 
   .corner {
@@ -1977,6 +2021,15 @@ a {
 }
 
 @media (max-width: 480px) {
+  .couple-names .name-group {
+    width: 70%;
+  }
+
+  .invitation-pretitle { max-width: 66%; }
+  .invitation-invite,
+  .invitation-tagline { max-width: 74%; }
+  .hero-date-box { width: 82%; }
+
   .section-ornament.ornament-mandala { width: 156px; opacity: 0.46; }
   .section-ornament.ornament-cluster { width: 138px; opacity: 0.72; }
   .section-ornament.ornament-branch { width: 118px; opacity: 0.76; }

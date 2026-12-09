@@ -1,7 +1,7 @@
 /**
  * MODERN INDIAN ENGAGEMENT INVITATION — JAVASCRIPT
  * Pure Vanilla JavaScript implementation
- * Includes: Centralized Config, Envelope Opening, Countdown, RSVP, Calendar Links
+ * Includes: Centralized Config, Envelope Opening, Countdown, RSVP, Event Directions
  */
 
 'use strict';
@@ -12,12 +12,12 @@
    ========================================================================== */
 const WEDDING_CONFIG = {
   couple: {
-    partner1: 'BALLA MANIKANTA',
-    partner2: 'ULISETTI NOMU PAVANI',
+    partner1: 'Manikanta',
+    partner2: 'Nomu Pavani',
     initials: 'M & N',
-    fullName: 'BALLA MANIKANTA & ULISETTI NOMU PAVANI',
-    groomParents: ['Sri Venkateswararo', 'Smt Parvathi'],
-    brideParents: ['Sri Venkateswararao', 'Smt Venkatalakshmi']
+    fullName: 'Manikanta & Nomu Pavani',
+    groomParents: ['Sri Balla Venkateswara Rao', 'Smt Parvathi'],
+    brideParents: ['Sri Ullisetti Venkateswara Rao', 'Smt Venkata Lakshmi']
   },
   // Engagement Date & Time: 30 December 2026 at 2:03 PM Asia/Kolkata
   date: '2026-12-30T14:03:00+05:30',
@@ -38,7 +38,6 @@ const WEDDING_CONFIG = {
       time: '2:03 PM',
       venue: 'Engagement location',
       mapsUrl: 'https://maps.app.goo.gl/ui4oKinft3QGPCyBA',
-      isoStart: '20261230T140300'
     }
   ]
 };
@@ -53,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initOpeningInvitation();
   initMobileNavigation();
   initCountdown();
-  initEventsCalendar();
+  initEventDirections();
   initBackgroundAudio();
   initVenueSection();
   initRsvpSection();
@@ -282,9 +281,9 @@ function initCountdown() {
 }
 
 /* ==========================================================================
-   3. EVENT CALENDAR LINKS
+   3. EVENT DIRECTIONS LINKS
    ========================================================================== */
-function initEventsCalendar() {
+function initEventDirections() {
   const directionsLinks = document.querySelectorAll('.event-directions-link');
 
   directionsLinks.forEach((link) => {
@@ -320,37 +319,6 @@ function initEventsCalendar() {
     }
   });
 
-  const calButtons = document.querySelectorAll('.add-cal-btn');
-
-  calButtons.forEach((btn) => {
-    const index = parseInt(btn.getAttribute('data-event-index'), 10);
-    const event = WEDDING_CONFIG.events[index];
-    const label = btn.querySelector('.calendar-button-label');
-    if (!event || !event.isoStart || !event.isoEnd) {
-      btn.disabled = true;
-      btn.title = 'An event end time was not provided';
-      if (label) label.textContent = 'Calendar link unavailable';
-      return;
-    }
-    btn.disabled = false;
-    btn.title = 'Add engagement to calendar';
-    if (label) label.textContent = 'Add to Calendar';
-
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const ev = WEDDING_CONFIG.events[index];
-      if (!ev) return;
-
-      const title = encodeURIComponent(`${WEDDING_CONFIG.couple.fullName} — ${ev.title}`);
-      const details = encodeURIComponent(ev.title);
-      const location = encodeURIComponent(ev.mapsUrl || ev.venue);
-      const dates = `${ev.isoStart}/${ev.isoEnd}`;
-
-      const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&stz=Asia%2FKolkata&etz=Asia%2FKolkata&details=${details}&location=${location}`;
-
-      window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
-    });
-  });
 }
 
 /* ==========================================================================

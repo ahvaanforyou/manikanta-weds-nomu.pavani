@@ -12,10 +12,13 @@ const MAX_MESSAGE_LENGTH = 2000;
 
 function doPost(e) {
   const nonce = e && e.parameter ? String(e.parameter.nonce || '') : '';
+  let stage = 'request_received';
+  console.info('[RSVP] doPost entered');
   try {
     const params = e && e.parameter;
     if (!params) throw new Error('The request was empty. Please try again.');
 
+    stage = 'validate_fields';
     const guestName = String(params.guestName || '').trim();
     const attendance = String(params.attendance || '').trim();
     const message = String(params.message || '').trim();
@@ -32,18 +35,23 @@ function doPost(e) {
     if (!SPREADSHEET_ID || SPREADSHEET_ID === 'PASTE_SPREADSHEET_ID_HERE') {
       throw new Error('The RSVP spreadsheet is not configured.');
     }
+    console.info('[RSVP] validation passed');
 
+    stage = 'acquire_lock';
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
+      stage = 'open_spreadsheet';
       const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
       if (spreadsheet.getName() !== SPREADSHEET_NAME) {
         throw new Error('The configured spreadsheet does not have the expected name.');
       }
 
+      stage = 'find_worksheet';
       let sheet = spreadsheet.getSheetByName(RSVP_SHEET_NAME);
       if (!sheet) sheet = spreadsheet.insertSheet(RSVP_SHEET_NAME);
 
+      stage = 'check_headers';
       if (sheet.getLastRow() === 0) {
         sheet.getRange(1, 1, 1, RSVP_HEADERS.length).setValues([RSVP_HEADERS]);
         sheet.setFrozenRows(1);
@@ -54,15 +62,18 @@ function doPost(e) {
         }
       }
 
+      stage = 'append_row';
       sheet.appendRow([new Date(), toSheetText_(guestName), attendance, toSheetText_(message)]);
       SpreadsheetApp.flush();
+      console.info('[RSVP] appendRow and flush completed');
     } finally {
       lock.releaseLock();
     }
 
+    stage = 'build_success_reply';
     return makeReply_(nonce, true, 'Your RSVP has been saved.');
   } catch (error) {
-    console.error('RSVP save failed: ' + error.message);
+    console.error('[RSVP] failed at ' + stage + ': ' + error.message);
     return makeReply_(nonce, false, error.message || 'The RSVP could not be saved. Please try again.');
   }
 }

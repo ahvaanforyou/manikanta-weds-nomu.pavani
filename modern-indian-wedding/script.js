@@ -554,10 +554,15 @@ async function submitRsvp(data) {
   }
 
   const nonce = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let responseFrameLoaded = false;
   const frame = document.createElement('iframe');
   frame.name = `rsvp-response-${nonce}`;
   frame.title = 'RSVP submission response';
   frame.hidden = true;
+  frame.addEventListener('load', () => {
+    responseFrameLoaded = true;
+    console.info('[RSVP] response iframe navigated');
+  });
   document.body.appendChild(frame);
 
   const requestForm = document.createElement('form');
@@ -576,7 +581,10 @@ async function submitRsvp(data) {
 
   try {
     return await new Promise((resolve, reject) => {
-      const timeout = window.setTimeout(() => finish(new Error('The RSVP service did not respond. Please try again.')), 30000);
+      const timeout = window.setTimeout(() => {
+        console.warn('[RSVP] timed out waiting for backend reply', { responseFrameLoaded });
+        finish(new Error('The RSVP service did not respond. Please try again.'));
+      }, 30000);
       function finish(error, result) {
         window.clearTimeout(timeout);
         window.removeEventListener('message', onMessage);
@@ -584,11 +592,24 @@ async function submitRsvp(data) {
         else resolve(result);
       }
       function onMessage(event) {
-        if (event.source !== frame.contentWindow || !event.data || event.data.type !== 'rsvp-result' || event.data.nonce !== nonce) return;
+        if (!event.data || event.data.type !== 'rsvp-result') return;
+        const sourceMatchesFrame = event.source === frame.contentWindow;
+        const nonceMatches = event.data.nonce === nonce;
+        console.info('[RSVP] backend reply observed', {
+          origin: event.origin,
+          sourceMatchesFrame,
+          nonceMatches,
+          success: event.data.success === true
+        });
+        if (!sourceMatchesFrame || !nonceMatches) {
+          console.warn('[RSVP] backend reply rejected by frame/nonce check');
+          return;
+        }
         if (event.data.success === true) finish(null, event.data);
         else finish(new Error(event.data.message || 'Your RSVP could not be saved. Please try again.'));
       }
       window.addEventListener('message', onMessage);
+      console.info('[RSVP] submitting request to Apps Script');
       requestForm.submit();
     });
   } finally {

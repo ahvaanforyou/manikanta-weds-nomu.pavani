@@ -29,7 +29,7 @@ const WEDDING_CONFIG = {
   },
   rsvp: {
     enabled: true,         // Toggle false to completely hide RSVP section & links
-    isDemoMode: true       // Set to false when connecting to a production backend
+    webAppUrl: 'https://script.google.com/macros/s/AKfycbzRshFiIn4_O7hoWFGd5Lilt-69eIOdOdTWx82aOwRev7RneZEo-B4E7EEl0QAjQSpmww/exec'
   },
   events: [
     {
@@ -440,15 +440,11 @@ function initRsvpSection() {
   const guestNameInput = document.getElementById('guest-name');
   const attendanceAccept = document.getElementById('attendance-accept');
   const attendanceDecline = document.getElementById('attendance-decline');
-  const attendeesGroup = document.getElementById('attendees-group');
-  const attendeesCount = document.getElementById('attendees-count');
-  const dietaryGroup = document.getElementById('dietary-group');
-  const dietaryPreference = document.getElementById('dietary-preference');
   const guestNotes = document.getElementById('guest-notes');
 
   const guestNameError = document.getElementById('guest-name-error');
   const attendanceError = document.getElementById('attendance-error');
-  const attendeesError = document.getElementById('attendees-error');
+  const submitError = document.getElementById('rsvp-submit-error');
 
   const submitBtn = document.getElementById('rsvp-submit-btn');
   const submitSpinner = document.getElementById('submit-spinner');
@@ -457,47 +453,33 @@ function initRsvpSection() {
   const confirmationBox = document.getElementById('rsvp-confirmation');
   const confirmedNameEl = document.getElementById('confirmed-guest-name');
   const confirmedMsgEl = document.getElementById('confirmed-message');
-  const confirmedSummaryEl = document.getElementById('confirmed-summary');
   const editBtn = document.getElementById('rsvp-edit-btn');
+  let isSubmitting = false;
 
   if (!form) return;
 
-  // Conditional attendance field toggle
-  function handleAttendanceChange() {
-    attendanceError.textContent = '';
-    if (attendanceAccept.checked) {
-      attendeesGroup.classList.remove('is-hidden');
-      attendeesCount.setAttribute('required', 'true');
-      dietaryGroup.classList.remove('is-hidden');
-      dietaryPreference.disabled = false;
-    } else {
-      attendeesGroup.classList.add('is-hidden');
-      attendeesCount.removeAttribute('required');
-      attendeesError.textContent = '';
-      dietaryGroup.classList.add('is-hidden');
-      dietaryPreference.disabled = true;
-      dietaryPreference.selectedIndex = 0;
-    }
-  }
-
-  if (attendanceAccept) attendanceAccept.addEventListener('change', handleAttendanceChange);
-  if (attendanceDecline) attendanceDecline.addEventListener('change', handleAttendanceChange);
-  // Apply the initial no-selection state and keep hidden values out of submissions.
-  handleAttendanceChange();
+  [attendanceAccept, attendanceDecline].forEach((radio) => {
+    if (radio) radio.addEventListener('change', () => {
+      attendanceError.textContent = '';
+      if (submitError) submitError.textContent = '';
+    });
+  });
 
   // Clear errors on input
   guestNameInput.addEventListener('input', () => {
     guestNameInput.classList.remove('is-invalid');
     guestNameError.textContent = '';
+    if (submitError) submitError.textContent = '';
   });
 
   // Form submission handler
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     let isValid = true;
     const guestName = guestNameInput.value.trim();
-    const isAttending = attendanceAccept.checked ? 'accept' : (attendanceDecline.checked ? 'decline' : null);
+    const attendance = attendanceAccept.checked ? attendanceAccept.value : (attendanceDecline.checked ? attendanceDecline.value : null);
 
     // Validate Guest Name
     if (!guestName || guestName.length < 2) {
@@ -510,7 +492,7 @@ function initRsvpSection() {
     }
 
     // Validate Attendance Selection
-    if (!isAttending) {
+    if (!attendance) {
       attendanceError.textContent = 'Please indicate whether you can attend.';
       isValid = false;
     } else {
@@ -519,23 +501,19 @@ function initRsvpSection() {
 
     if (!isValid) return;
 
-    // Build payload
+    if (submitError) submitError.textContent = '';
     const rsvpPayload = {
       guestName,
-      attendance: isAttending,
-      attendeesCount: isAttending === 'accept' ? parseInt(attendeesCount.value, 10) : 0,
-      dietaryPreference: attendanceAccept.checked && dietaryPreference ? dietaryPreference.value : 'None',
-      notes: guestNotes ? guestNotes.value.trim() : '',
-      submittedAt: new Date().toISOString()
+      attendance,
+      message: guestNotes ? guestNotes.value.trim() : ''
     };
 
-    // UI Loading state
+    isSubmitting = true;
     submitBtn.disabled = true;
     if (submitSpinner) submitSpinner.classList.remove('is-hidden');
     if (submitBtnLabel) submitBtnLabel.textContent = 'Sending RSVP...';
 
     try {
-      // Execute simulated or backend submission
       await submitRsvp(rsvpPayload);
 
       // Display Confirmation
@@ -544,26 +522,15 @@ function initRsvpSection() {
 
       if (confirmedNameEl) confirmedNameEl.textContent = guestName;
 
-      if (isAttending === 'accept') {
-        confirmedMsgEl.textContent = `We are overjoyed that you will be joining us for our special day! We have reserved ${rsvpPayload.attendeesCount} seat${rsvpPayload.attendeesCount > 1 ? 's' : ''} in your honor.`;
-        confirmedSummaryEl.innerHTML = `
-          <strong>RSVP Details:</strong><br>
-          Status: Joyfully Attending<br>
-          Guests: ${rsvpPayload.attendeesCount}<br>
-          Dietary: ${rsvpPayload.dietaryPreference}
-        `;
-      } else {
-        confirmedMsgEl.textContent = 'Thank you for letting us know. You will be dearly missed at our engagement, but we hold your warm wishes in our hearts.';
-        confirmedSummaryEl.innerHTML = `
-          <strong>RSVP Details:</strong><br>
-          Status: Regretfully Declining
-        `;
-      }
+      confirmedMsgEl.textContent = attendance === 'Attending'
+        ? 'We are overjoyed that you will be joining us for our special day!'
+        : 'Thank you for letting us know. You will be dearly missed, and we hold your warm wishes in our hearts.';
 
     } catch (err) {
       console.error('RSVP Submission error:', err);
-      alert('There was an issue submitting your RSVP. Please try again.');
+      if (submitError) submitError.textContent = err.message || 'There was an issue submitting your RSVP. Please try again.';
     } finally {
+      isSubmitting = false;
       submitBtn.disabled = false;
       if (submitSpinner) submitSpinner.classList.add('is-hidden');
       if (submitBtnLabel) submitBtnLabel.textContent = 'Send RSVP';
@@ -579,27 +546,53 @@ function initRsvpSection() {
   }
 }
 
-/**
- * Isolated RSVP submission logic.
- * Demonstrates clean separation of concerns: in production, replace with fetch() to Google Sheets,
- * Firebase, Supabase, or custom REST endpoint.
- */
+/** Sends the three RSVP fields to Apps Script and waits for its stored/error reply. */
 async function submitRsvp(data) {
-  if (WEDDING_CONFIG.rsvp.isDemoMode) {
-    // Demonstration simulated delay
-    console.info('[RSVP Demo Mode] Response captured locally:', data);
-    return new Promise((resolve) => setTimeout(resolve, 600));
-  } else {
-    // Production Example:
-    /*
-    const response = await fetch('https://your-api-endpoint.com/rsvp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+  const endpoint = WEDDING_CONFIG.rsvp.webAppUrl.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
+    throw new Error('RSVP submissions are not configured yet. Please try again later.');
+  }
+
+  const nonce = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const frame = document.createElement('iframe');
+  frame.name = `rsvp-response-${nonce}`;
+  frame.title = 'RSVP submission response';
+  frame.hidden = true;
+  document.body.appendChild(frame);
+
+  const requestForm = document.createElement('form');
+  requestForm.method = 'POST';
+  requestForm.action = endpoint;
+  requestForm.target = frame.name;
+  requestForm.hidden = true;
+  Object.entries({ ...data, nonce }).forEach(([name, value]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = String(value);
+    requestForm.appendChild(input);
+  });
+  document.body.appendChild(requestForm);
+
+  try {
+    return await new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => finish(new Error('The RSVP service did not respond. Please try again.')), 30000);
+      function finish(error, result) {
+        window.clearTimeout(timeout);
+        window.removeEventListener('message', onMessage);
+        if (error) reject(error);
+        else resolve(result);
+      }
+      function onMessage(event) {
+        if (event.source !== frame.contentWindow || !event.data || event.data.type !== 'rsvp-result' || event.data.nonce !== nonce) return;
+        if (event.data.success === true) finish(null, event.data);
+        else finish(new Error(event.data.message || 'Your RSVP could not be saved. Please try again.'));
+      }
+      window.addEventListener('message', onMessage);
+      requestForm.submit();
     });
-    if (!response.ok) throw new Error('Submission failed');
-    return await response.json();
-    */
-    return Promise.resolve({ success: true });
+  } finally {
+    requestForm.remove();
+    frame.remove();
   }
 }

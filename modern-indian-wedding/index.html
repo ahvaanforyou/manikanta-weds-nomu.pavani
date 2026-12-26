@@ -586,11 +586,11 @@
                     <input type="radio" 
                            id="attendance-accept" 
                            name="attendance" 
-                           value="accept" 
+                           value="Attending"
                            class="radio-input">
                     <span class="radio-custom"></span>
                     <span class="radio-text">
-                      <strong>Joyfully Accept</strong>
+                      <strong>Attending</strong>
                       <small>I look forward to celebrating</small>
                     </span>
                   </label>
@@ -599,48 +599,17 @@
                     <input type="radio" 
                            id="attendance-decline" 
                            name="attendance" 
-                           value="decline" 
+                           value="Not Attending"
                            class="radio-input">
                     <span class="radio-custom"></span>
                     <span class="radio-text">
-                      <strong>Regretfully Decline</strong>
-                      <small>Will celebrate from afar</small>
+                      <strong>Not Attending</strong>
+                      <small>Sending my warm wishes</small>
                     </span>
                   </label>
                 </div>
               </fieldset>
               <span class="error-message" id="attendance-error" role="alert"></span>
-            </div>
-
-            <!-- Number of Attendees (Revealed conditionally when Accept is chosen) -->
-            <div class="form-group is-hidden" id="attendees-group">
-              <label for="attendees-count" class="form-label">
-                Number of Guests Attending <span class="required" aria-hidden="true">*</span>
-              </label>
-              <select id="attendees-count" name="attendeesCount" class="form-select">
-                <option value="1">1 Person (Just me)</option>
-                <option value="2">2 People</option>
-                <option value="3">3 People</option>
-                <option value="4">4 People</option>
-                <option value="5">5 People</option>
-              </select>
-              <span class="form-help">Please select total guests in your party attending.</span>
-              <span class="error-message" id="attendees-error" role="alert"></span>
-            </div>
-
-            <!-- Dietary Preferences (Optional) -->
-            <div class="form-group is-hidden" id="dietary-group">
-              <label for="dietary-preference" class="form-label">
-                Dietary Preferences <span class="optional-tag">(Optional)</span>
-              </label>
-              <select id="dietary-preference" name="dietaryPreference" class="form-select">
-                <option value="No Restrictions">No Special Dietary Restrictions</option>
-                <option value="Vegetarian">Pure Vegetarian</option>
-                <option value="Jain">Jain Friendly</option>
-                <option value="Vegan">Vegan</option>
-                <option value="Gluten-Free">Gluten-Free</option>
-                <option value="Other">Other / Specific Allergies</option>
-              </select>
             </div>
 
             <!-- Optional note / message -->
@@ -662,6 +631,7 @@
                 <span id="submit-btn-label">Send RSVP</span>
               </button>
             </div>
+            <div class="error-message" id="rsvp-submit-error" role="alert" aria-live="polite"></div>
 
           </form>
 

@@ -29,7 +29,7 @@ const WEDDING_CONFIG = {
   },
   rsvp: {
     enabled: true,         // Toggle false to completely hide RSVP section & links
-    webAppUrl: 'https://script.google.com/macros/s/AKfycbzRshFiIn4_O7hoWFGd5Lilt-69eIOdOdTWx82aOwRev7RneZEo-B4E7EEl0QAjQSpmww/exec'
+    webAppUrl: 'https://script.google.com/macros/s/AKfycbzQ5OEg56wkmY8tGa4o3gv9smQ57ftQBbZtqyqhBgi_TNAhu2WRntPLaJ-l4mlrZkBc8g/exec'
   },
   events: [
     {

@@ -6,6 +6,7 @@
 const SPREADSHEET_ID = '1wXBbT-i60-CxRj-JhJWvrUXqSDuRy3dc__k0fMvzxLI';
 const SPREADSHEET_NAME = 'Mani & Nomu – Wedding RSVPs';
 const RSVP_SHEET_NAME = 'RSVPs';
+const RSVP_REPLY_ORIGIN = 'https://manikanta-weds-nomupavani.vercel.app';
 const RSVP_HEADERS = ['Timestamp', 'Guest Name', 'Attendance', 'Message to Couple'];
 const MAX_NAME_LENGTH = 120;
 const MAX_MESSAGE_LENGTH = 2000;
@@ -139,7 +140,7 @@ function makeReply_(nonce, success, message) {
       message: String(message)
     }).replace(/</g, '\\u003c');
     const html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' +
-      '<script>window.parent.postMessage(' + reply + ', "*");</script>' +
+      '<script>window.top.postMessage(' + reply + ', ' + JSON.stringify(RSVP_REPLY_ORIGIN) + ');</script>' +
       '</body></html>';
     stage = 'create_html_output';
     const output = HtmlService.createHtmlOutput(html)

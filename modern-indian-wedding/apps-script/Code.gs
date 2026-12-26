@@ -19,6 +19,12 @@ function doPost(e) {
     if (!params) throw new Error('The request was empty. Please try again.');
 
     stage = 'validate_fields';
+    console.info('[RSVP] request field presence: ' + JSON.stringify({
+      guestName: Object.prototype.hasOwnProperty.call(params, 'guestName'),
+      attendance: Object.prototype.hasOwnProperty.call(params, 'attendance'),
+      message: Object.prototype.hasOwnProperty.call(params, 'message'),
+      nonce: Object.prototype.hasOwnProperty.call(params, 'nonce')
+    }));
     const guestName = String(params.guestName || '').trim();
     const attendance = String(params.attendance || '').trim();
     const message = String(params.message || '').trim();
@@ -38,44 +44,80 @@ function doPost(e) {
     console.info('[RSVP] validation passed');
 
     stage = 'acquire_lock';
+    console.info('[RSVP] waiting for script lock (limit 10 seconds)');
     const lock = LockService.getScriptLock();
+    const lockWaitStartedAt = Date.now();
     lock.waitLock(10000);
+    console.info('[RSVP] script lock acquired; wait ms: ' + (Date.now() - lockWaitStartedAt));
     try {
       stage = 'open_spreadsheet';
+      console.info('[RSVP] opening configured spreadsheet');
       const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
-      if (spreadsheet.getName() !== SPREADSHEET_NAME) {
+      const spreadsheetNameMatches = spreadsheet.getName() === SPREADSHEET_NAME;
+      console.info('[RSVP] spreadsheet opened; expected name matches: ' + spreadsheetNameMatches);
+      if (!spreadsheetNameMatches) {
         throw new Error('The configured spreadsheet does not have the expected name.');
       }
 
       stage = 'find_worksheet';
-      let sheet = spreadsheet.getSheetByName(RSVP_SHEET_NAME);
-      if (!sheet) sheet = spreadsheet.insertSheet(RSVP_SHEET_NAME);
+      console.info('[RSVP] locating existing RSVP worksheet');
+      const sheet = spreadsheet.getSheetByName(RSVP_SHEET_NAME);
+      console.info('[RSVP] RSVP worksheet found: ' + Boolean(sheet));
+      if (!sheet) throw new Error('The existing RSVP worksheet was not found.');
 
       stage = 'check_headers';
-      if (sheet.getLastRow() === 0) {
-        sheet.getRange(1, 1, 1, RSVP_HEADERS.length).setValues([RSVP_HEADERS]);
-        sheet.setFrozenRows(1);
-      } else {
-        const actualHeaders = sheet.getRange(1, 1, 1, RSVP_HEADERS.length).getDisplayValues()[0];
-        if (RSVP_HEADERS.some((header, index) => actualHeaders[index] !== header)) {
-          throw new Error('The RSVP sheet headers do not match the required columns.');
-        }
+      console.info('[RSVP] reading existing worksheet headers');
+      const actualHeaders = sheet.getRange(1, 1, 1, RSVP_HEADERS.length).getDisplayValues()[0];
+      const mismatchedHeaderIndexes = RSVP_HEADERS.reduce((indexes, header, index) => {
+        if (actualHeaders[index] !== header) indexes.push(index + 1);
+        return indexes;
+      }, []);
+      console.info('[RSVP] header check passed: ' + (mismatchedHeaderIndexes.length === 0));
+      if (mismatchedHeaderIndexes.length > 0) {
+        console.error('[RSVP] mismatched header column numbers: ' + mismatchedHeaderIndexes.join(','));
+        throw new Error('The RSVP sheet headers do not match the required columns.');
       }
 
       stage = 'append_row';
+      console.info('[RSVP] appending RSVP row');
       sheet.appendRow([new Date(), toSheetText_(guestName), attendance, toSheetText_(message)]);
+      console.info('[RSVP] appendRow completed');
+
+      stage = 'flush';
+      console.info('[RSVP] flushing spreadsheet changes');
       SpreadsheetApp.flush();
-      console.info('[RSVP] appendRow and flush completed');
+      console.info('[RSVP] spreadsheet flush completed');
     } finally {
-      lock.releaseLock();
+      try {
+        lock.releaseLock();
+        console.info('[RSVP] script lock released');
+      } catch (releaseError) {
+        stage = 'release_lock';
+        throw releaseError;
+      }
     }
 
     stage = 'build_success_reply';
+    console.info('[RSVP] building success HTML reply');
     return makeReply_(nonce, true, 'Your RSVP has been saved.');
   } catch (error) {
-    console.error('[RSVP] failed at ' + stage + ': ' + error.message);
-    return makeReply_(nonce, false, error.message || 'The RSVP could not be saved. Please try again.');
+    logRsvpError_(stage, error);
+    try {
+      console.info('[RSVP] building failure HTML reply');
+      return makeReply_(nonce, false, error.message || 'The RSVP could not be saved. Please try again.');
+    } catch (replyError) {
+      logRsvpError_('build_failure_reply', replyError);
+      throw replyError;
+    }
   }
+}
+
+/** Logs technical failure details while redacting the configured spreadsheet ID. */
+function logRsvpError_(stage, error) {
+  const message = error && error.message ? String(error.message) : String(error);
+  const stack = error && error.stack ? String(error.stack) : '(stack unavailable)';
+  const safeDetails = (message + '\n' + stack).split(SPREADSHEET_ID).join('[spreadsheet ID redacted]');
+  console.error('[RSVP] failed at ' + stage + '\n' + safeDetails);
 }
 
 // Keep guest text as literal cell content if it starts with a spreadsheet formula marker.
@@ -85,17 +127,27 @@ function toSheetText_(value) {
 
 /** Return a small page into the submitting iframe so the browser can confirm the result. */
 function makeReply_(nonce, success, message) {
-  // The nonce is generated by the frontend from digits, hyphens, and lowercase letters.
-  const safeNonce = /^[0-9a-z-]{1,80}$/.test(nonce) ? nonce : '';
-  const reply = JSON.stringify({
-    type: 'rsvp-result',
-    nonce: safeNonce,
-    success: Boolean(success),
-    message: String(message)
-  }).replace(/</g, '\\u003c');
-  const html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' +
-    '<script>window.parent.postMessage(' + reply + ', "*");</script>' +
-    '</body></html>';
-  return HtmlService.createHtmlOutput(html)
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  let stage = 'validate_nonce';
+  try {
+    const safeNonce = /^[0-9a-z-]{1,80}$/.test(nonce) ? nonce : '';
+    console.info('[RSVP] makeReply started; nonce format valid: ' + Boolean(safeNonce));
+    stage = 'serialize_reply';
+    const reply = JSON.stringify({
+      type: 'rsvp-result',
+      nonce: safeNonce,
+      success: Boolean(success),
+      message: String(message)
+    }).replace(/</g, '\\u003c');
+    const html = '<!doctype html><html><head><meta charset="utf-8"></head><body>' +
+      '<script>window.parent.postMessage(' + reply + ', "*");</script>' +
+      '</body></html>';
+    stage = 'create_html_output';
+    const output = HtmlService.createHtmlOutput(html)
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    console.info('[RSVP] makeReply completed');
+    return output;
+  } catch (error) {
+    logRsvpError_('makeReply_' + stage, error);
+    throw error;
+  }
 }

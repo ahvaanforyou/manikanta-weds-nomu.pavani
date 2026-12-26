@@ -593,15 +593,17 @@ async function submitRsvp(data) {
       }
       function onMessage(event) {
         if (!event.data || event.data.type !== 'rsvp-result') return;
-        const sourceMatchesFrame = event.source === frame.contentWindow;
+        const sourceMatchesFrameTree = isWindowInFrameTree(event.source, frame.contentWindow);
+        const originMatchesAppsScript = isTrustedAppsScriptReplyOrigin(event.origin);
         const nonceMatches = event.data.nonce === nonce;
         console.info('[RSVP] backend reply observed', {
           origin: event.origin,
-          sourceMatchesFrame,
+          sourceMatchesFrameTree,
+          originMatchesAppsScript,
           nonceMatches,
           success: event.data.success === true
         });
-        if (!sourceMatchesFrame || !nonceMatches) {
+        if (!sourceMatchesFrameTree || !originMatchesAppsScript || !nonceMatches || typeof event.data.success !== 'boolean') {
           console.warn('[RSVP] backend reply rejected by frame/nonce check');
           return;
         }
@@ -615,5 +617,43 @@ async function submitRsvp(data) {
   } finally {
     requestForm.remove();
     frame.remove();
+  }
+}
+
+/** Accept the submitting iframe itself or an HtmlService sandbox nested inside it. */
+function isWindowInFrameTree(candidate, rootWindow) {
+  if (!candidate || !rootWindow) return false;
+  const pendingWindows = [rootWindow];
+  const visitedWindows = new Set();
+
+  while (pendingWindows.length > 0 && visitedWindows.size < 64) {
+    const currentWindow = pendingWindows.shift();
+    if (currentWindow === candidate) return true;
+    if (visitedWindows.has(currentWindow)) continue;
+    visitedWindows.add(currentWindow);
+
+    try {
+      for (let index = 0; index < currentWindow.length; index += 1) {
+        pendingWindows.push(currentWindow.frames[index]);
+      }
+    } catch (error) {
+      // Cross-origin access may hide a nested frame; origin and nonce checks still apply.
+    }
+  }
+  return false;
+}
+
+/** Only Google Apps Script response hosts are allowed to answer the form. */
+function isTrustedAppsScriptReplyOrigin(origin) {
+  try {
+    const parsedOrigin = new URL(origin);
+    const host = parsedOrigin.hostname.toLowerCase();
+    return parsedOrigin.protocol === 'https:' && (
+      host === 'script.google.com' ||
+      host === 'script.googleusercontent.com' ||
+      host.endsWith('-script.googleusercontent.com')
+    );
+  } catch (error) {
+    return false;
   }
 }

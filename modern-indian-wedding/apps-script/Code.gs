@@ -3,7 +3,7 @@
  * Bind this script to the “Mani & Nomu – Wedding RSVPs” spreadsheet and set
  * SPREADSHEET_ID below to that spreadsheet's ID before deploying as a web app.
  */
-const SPREADSHEET_ID = 'PASTE_SPREADSHEET_ID_HERE';
+const SPREADSHEET_ID = '1wXBbT-i60-CxRj-JhJWvrUXqSDuRy3dc__k0fMvzxLI';
 const SPREADSHEET_NAME = 'Mani & Nomu – Wedding RSVPs';
 const RSVP_SHEET_NAME = 'RSVPs';
 const RSVP_HEADERS = ['Timestamp', 'Guest Name', 'Attendance', 'Message to Couple'];

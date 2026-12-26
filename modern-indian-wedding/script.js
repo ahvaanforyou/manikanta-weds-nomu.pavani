@@ -592,26 +592,48 @@ async function submitRsvp(data) {
         else resolve(result);
       }
       function onMessage(event) {
-        if (!event.data || event.data.type !== 'rsvp-result') return;
-        const sourceMatchesFrameTree = isWindowInFrameTree(event.source, frame.contentWindow);
+        const eventData = event.data;
+        const messageTypeMatches = Boolean(eventData && eventData.type === 'rsvp-result');
+        const sourceMatchesOuterFrame = event.source === frame.contentWindow;
+        const sourceMatchesNestedFrame = !sourceMatchesOuterFrame &&
+          isWindowInFrameTree(event.source, frame.contentWindow);
         const originMatchesAppsScript = isTrustedAppsScriptReplyOrigin(event.origin);
-        const nonceMatches = event.data.nonce === nonce;
-        console.info('[RSVP] backend reply observed', {
+        const nonceMatches = Boolean(eventData && eventData.nonce === nonce);
+        const successValueIsBoolean = Boolean(eventData && typeof eventData.success === 'boolean');
+        console.info('[RSVP] message listener received event', {
           origin: event.origin,
-          sourceMatchesFrameTree,
+          sourceMatchesOuterFrame,
+          sourceMatchesNestedFrame,
           originMatchesAppsScript,
+          messageTypeMatches,
           nonceMatches,
-          success: event.data.success === true
+          successValueIsBoolean
         });
-        if (!sourceMatchesFrameTree || !originMatchesAppsScript || !nonceMatches || typeof event.data.success !== 'boolean') {
-          console.warn('[RSVP] backend reply rejected by frame/nonce check');
+        if (!sourceMatchesOuterFrame && !sourceMatchesNestedFrame) {
+          console.warn('[RSVP] response rejected: source is outside response iframe tree');
           return;
         }
-        if (event.data.success === true) finish(null, event.data);
-        else finish(new Error(event.data.message || 'Your RSVP could not be saved. Please try again.'));
+        if (!originMatchesAppsScript) {
+          console.warn('[RSVP] response rejected: Apps Script origin check failed');
+          return;
+        }
+        if (!messageTypeMatches) {
+          console.warn('[RSVP] response rejected: message type check failed');
+          return;
+        }
+        if (!nonceMatches) {
+          console.warn('[RSVP] response rejected: nonce check failed');
+          return;
+        }
+        if (!successValueIsBoolean) {
+          console.warn('[RSVP] response rejected: success flag was not boolean');
+          return;
+        }
+        if (eventData.success === true) finish(null, eventData);
+        else finish(new Error(eventData.message || 'Your RSVP could not be saved. Please try again.'));
       }
       window.addEventListener('message', onMessage);
-      console.info('[RSVP] submitting request to Apps Script');
+      console.info('[RSVP] response listener active (diagnostic v3); submitting request to Apps Script');
       requestForm.submit();
     });
   } finally {
